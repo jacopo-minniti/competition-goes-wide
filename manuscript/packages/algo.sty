@@ -1,0 +1,39 @@
+\usepackage{algorithm}
+\usepackage{algcompatible}
+\newcommand{\commentwidth}{2.0cm} %
+\algnewcommand{\CommentLine}[1]{%
+  \hfill\makebox[\commentwidth][l]{{\footnotesize$\triangleright$~#1}}%
+}
+\algnewcommand{\CommentShort}[1]{%
+  \hfill{\footnotesize$\triangleright$~#1}%
+}
+% algcompatible maps the algorithmic names onto algpseudocode but omits \RETURN.
+\algnewcommand{\RETURN}{\State \textbf{return} }
+
+% Block shading for algorithmic.
+%   \AlgMark{name}            zero-size mark on the current line (put it at the start of a
+%                             \STATE, inside a \FOR argument, or right after an \ENDFOR)
+%   \AlgShading{...}          placed between \caption/\label and \begin{algorithmic}; its
+%                             body is a list of \AlgShade{top mark}{bottom mark}{color}
+% Strips span the full \linewidth, including the line numbers. The marks are referenced
+% before they are set, which tikzmark resolves through the aux file, so a fresh build
+% needs two passes (latexmk does this).
+\RequirePackage{tikz}
+\usetikzlibrary{tikzmark}
+\newlength{\AlgShadeAbove}\setlength{\AlgShadeAbove}{8pt}  % baseline of the first line -> top
+\newlength{\AlgShadeBelow}\setlength{\AlgShadeBelow}{3pt}  % baseline of the last line -> bottom
+\newcommand{\AlgMark}[1]{\tikzmark{#1}}
+\newcommand{\AlgShade}[3]{%
+  \iftikzmark{#1}{\iftikzmark{#2}{%
+    \coordinate (algTop) at (pic cs:#1);
+    \coordinate (algBot) at (pic cs:#2);
+    \fill[#3] ([yshift=\AlgShadeAbove]algL |- algTop) rectangle ([yshift=-\AlgShadeBelow]algR |- algBot);}{}}{}}
+\newcommand{\AlgShading}[1]{%
+  \par\nointerlineskip
+  \vbox to 0pt{\vss\hbox{%
+    \begin{tikzpicture}[remember picture,overlay]
+      \coordinate (algL) at (0,0);
+      \coordinate (algR) at (\linewidth,0);
+      #1
+    \end{tikzpicture}}}%
+  \nointerlineskip}

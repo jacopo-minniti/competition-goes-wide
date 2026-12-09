@@ -1,0 +1,9 @@
+$dependents_list = 1;
+$deps_file = ".deps";
+$aux_dir = "build";
+$emulate_aux = 1;
+
+END {
+  system("cp build/main.pdf . 2>/dev/null || true");
+  system("python3", "arxiv_collector.py", "--latexmk-deps", $deps_file) if -f "arxiv_collector.py";
+}

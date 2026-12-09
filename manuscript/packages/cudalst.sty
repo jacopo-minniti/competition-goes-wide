@@ -1,0 +1,60 @@
+% cudalst.sty -- a CUDA C++ language and a compact style for the listings package.
+% Requires: listings, xcolor, packages/colors (ink, woad, minium, stone).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{packages/cudalst}[2026/10/27 CUDA listings style]
+\RequirePackage{listings}
+\RequirePackage{xcolor}
+
+\lstdefinelanguage[CUDA]{C++}[ISO]{C++}{
+  morekeywords=[2]{__global__,__device__,__host__,__shared__,__forceinline__,
+    __restrict__,__launch_bounds__},
+  morekeywords=[3]{__shfl_up_sync,__shfl_sync,__shfl_down_sync,__syncthreads,
+    __ballot_sync,__any_sync,__all_sync,__activemask,fmaxf,fminf},
+  morekeywords=[4]{threadIdx,blockIdx,blockDim,gridDim,warpSize,FULL_MASK,
+    INFINITY,WARPS},
+}
+
+\colorlet{lstkw}{ink}
+\colorlet{lstqual}{woad}       % CUDA qualifiers (__global__, __shared__, ...)
+\colorlet{lstintr}{minium}    % warp intrinsics: Warp-SPASM
+\colorlet{lstbuiltin}{stone}
+\colorlet{lstcomment}{stone}
+% A light stone tint, the same neutral as the de-emphasis color. Full vellum
+% prints as a yellow box behind the code; this stays gray and keeps the
+% minium and woad tokens readable.
+\colorlet{lstbg}{stone!12!white}
+
+\lstdefinestyle{cuda}{
+  language=[CUDA]C++,
+  basicstyle=\scriptsize\ttfamily,
+  keywordstyle=\bfseries\color{lstkw},
+  keywordstyle=[2]\bfseries\color{lstqual},
+  keywordstyle=[3]\bfseries\color{lstintr},
+  keywordstyle=[4]\color{lstbuiltin},
+  commentstyle=\itshape\color{lstcomment},
+  stringstyle=\color{ink},
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=2,
+  numbers=left,
+  numberstyle=\tiny\color{stone},
+  numbersep=5pt,
+  xleftmargin=1.6em,
+  frame=none,
+  aboveskip=2pt,
+  belowskip=2pt,
+  escapeinside={(*@}{@*)},
+  mathescape=false,
+  extendedchars=true,
+}
+
+% Caption support for floating listings: \begin{listing}...\end{listing} with \lstcaption.
+\RequirePackage{float}
+\floatstyle{plain}
+\newfloat{listing}{t}{lol}
+\floatname{listing}{Listing}
+\providecommand{\listingautorefname}{Listing}
+\endinput

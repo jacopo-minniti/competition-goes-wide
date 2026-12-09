@@ -1,0 +1,164 @@
+% \usepackage{xcolor}
+\RequirePackage{packages/broadsheet-colors}
+
+% Insular manuscript pigments (Book of Kells / Lindisfarne).
+% Minium is reserved for SPASM / Warp-SPASM. Stone is baselines, grids,
+% and de-emphasis. Vellum is for annotation panels only; page and figure
+% backgrounds stay white. Lightness 11/25/42/55/66 still separates in grey.
+\definecolor{ink}{HTML}{1C1A17}       % iron-gall ink
+\definecolor{woad}{HTML}{1F3A63}      % woad indigo
+\definecolor{minium}{HTML}{A4352C}    % red lead
+\definecolor{verdigris}{HTML}{4E9284}
+\definecolor{orpiment}{HTML}{C79A33}
+\definecolor{stone}{HTML}{8A8580}
+\definecolor{vellum}{HTML}{F2E8D5}
+
+% The kernel name, always in minium. Bookmarks keep the plain string.
+\DeclareRobustCommand{\WarpSPASM}{\textcolor{minium}{Warp-SPASM}}
+\AtBeginDocument{%
+  \ifdefined\pdfstringdefDisableCommands
+    \pdfstringdefDisableCommands{\def\WarpSPASM{Warp-SPASM}}%
+  \fi
+}
+
+% Colors for this paper
+\definecolor{tr}{HTML}{E07B3E}
+\definecolor{tc}{HTML}{1858AB}
+
+% Custom colors
+\definecolor{c_orange}{HTML}{E07B3E}
+\definecolor{c_purple}{HTML}{775EDB}
+\definecolor{c_green}{HTML}{2D8950}
+\definecolor{c_blue}{HTML}{1858AB}
+\definecolor{c_red}{HTML}{A62216}
+\definecolor{c_teal}{HTML}{009CAD}
+
+% Seaborn color palettes
+%% Seaborn Default
+\definecolor{sns_blue}{HTML}{4B72B0}
+\definecolor{sns_orange}{HTML}{DD8451}
+\definecolor{sns_green}{HTML}{55A868}
+\definecolor{sns_red}{HTML}{C44E52}
+\definecolor{sns_purple}{HTML}{8172B3}
+\definecolor{sns_brown}{HTML}{93785F}
+\definecolor{sns_pink}{HTML}{DA8BC3}
+\definecolor{sns_grey}{HTML}{8C8C8C}
+
+%% Seaborn Pastel
+\definecolor{sns_pastel_blue}{HTML}{A1C9F4}
+\definecolor{sns_pastel_orange}{HTML}{FFB482}
+\definecolor{sns_pastel_green}{HTML}{8DE5A1}
+\definecolor{sns_pastel_red}{HTML}{FF9F9B}
+\definecolor{sns_pastel_purple}{HTML}{D0BBFF}
+\definecolor{sns_pastel_brown}{HTML}{DEBB9B}
+\definecolor{sns_pastel_pink}{HTML}{FAB0E4}
+\definecolor{sns_pastel_grey}{HTML}{CFCFCF}
+
+%% Yellow and Cyan from Seaborn Pastel make good highlighters
+\definecolor{highlight_yellow}{HTML}{FFFEA3}
+\definecolor{highlight_cyan}{HTML}{B9F2F0}
+
+% Mathematica Colors
+\definecolor{mathematica_blue}{HTML}{5E82B5}
+\definecolor{mathematica_orange}{HTML}{E09C24}
+\definecolor{mathematica_green}{HTML}{8FB031}
+\definecolor{mathematica_red}{HTML}{EB6235}
+
+
+% Powerpoint Colors
+\definecolor{powerpoint_red}{HTML}{9F2935}
+\definecolor{powerpoint_blue}{HTML}{13415D}
+\definecolor{powerpoint_green}{HTML}{4F8542}
+
+
+% Custom CICS
+\definecolor{cics_red}{HTML}{990000}
+\definecolor{cics_light_red}{HTML}{FF7070}
+\definecolor{cics_bglight_red}{HTML}{FFE5E5}
+\definecolor{cics_blue}{HTML}{264690}
+\definecolor{cics_light_blue}{HTML}{97AEE4}
+\definecolor{cics_bglight_blue}{HTML}{E4EDFB}
+\definecolor{cics_orange}{HTML}{E94A00}
+\definecolor{cics_yellow}{HTML}{EB8F00}
+\definecolor{cics_gray}{HTML}{666666}
+\definecolor{softgray}{gray}{0.9}
+
+% Role colorlets — paper-agnostic; decks rebind these via \colorlet before using them.
+% role_a: primary/forward/data role  (default: light blue, matches "joint" in IDLM)
+% role_b: secondary/reverse/noise role (default: light red, matches "independent" in IDLM)
+% talkemphcolor: \talkemph emphasis color (loaded by packages/talks.sty)
+\colorlet{role_a}{cics_bglight_blue}
+\colorlet{role_b}{cics_bglight_red}
+\colorlet{talkemphcolor}{cics_blue}
+
+%%% Token roles.
+% minium: masks, the chosen alignment, SPASM.
+% verdigris: pending tokens and nonempty gaps.
+% woad: defined terms and the forward scan.
+% stone: indices and de-emphasis.
+\colorlet{unmask}{ink}
+\colorlet{mask}{minium}
+\colorlet{drop}{verdigris}
+\colorlet{ins}{verdigris}
+\colorlet{tok}{ink}
+\colorlet{correct}{ink}
+\colorlet{maskfill}{minium!16!white}
+\colorlet{gapfill}{verdigris!16!white}
+\colorlet{pathfill}{minium!24!white}
+\colorlet{algfwd}{woad!11!white}
+\colorlet{algbwd}{minium!13!white}
+\colorlet{algout}{stone!12!white}
+
+% Inline token chips, matching the alignment figure (anchors, pending tokens, masks).
+\newcommand{\tokchip}[4]{%
+  \tcbox[
+    on line,
+    colback=#1,
+    colframe=#2,
+    colupper=#3,
+    boxsep=0pt,
+    left=1.4pt, right=1.4pt, top=0.5pt, bottom=0.5pt,
+    arc=1.5pt,
+    boxrule=0.6pt,
+    fontupper=\ttfamily
+  ]{#4}%
+}
+\newcommand{\tokanchor}[1]{\tokchip{white}{ink}{ink}{#1}}
+\newcommand{\tokpending}[1]{\tokchip{gapfill}{verdigris}{verdigris}{#1}}
+\newcommand{\tokmask}[1]{\tokchip{maskfill}{minium}{minium}{#1}}
+
+\newcommand{\generalhighlight}[1]{%
+  \tcbox[
+    on line,
+    colback=woad!8!white,
+    colframe=woad!8!white,
+    colupper=woad,
+    boxsep=0pt,
+    left=1pt,right=1pt,top=0pt,bottom=0pt,
+    arc=0pt
+  ]{#1}%
+}
+
+\newcommand{\jointhighlight}[1]{%
+  \tcbox[
+    on line,
+    colback=verdigris!10!white,
+    colframe=verdigris!10!white,
+    boxsep=0pt,
+    left=1pt,right=1pt,top=0pt,bottom=0pt,
+    arc=0pt
+  ]{#1}%
+}
+
+% Drafting emphasis. Was a fluorescent yellow; kept as a mark, now woad.
+\newcommand{\bghighlight}[1]{%
+  \tcbox[
+    on line,
+    colback=woad!8!white,
+    colframe=woad!8!white,
+    colupper=woad,
+    boxsep=0pt,
+    left=1pt,right=1pt,top=0pt,bottom=0pt,
+    arc=0pt
+  ]{#1}%
+}

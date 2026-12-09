@@ -1,0 +1,301 @@
+% tain.sty -- Insular preprint layout for the SPASM paper.
+%
+% One text column with a wide gloss margin on the right, in the proportions
+% of a manuscript page. Cochineal with newtxmath, old-style figures in the
+% text, real small caps in the headings. Footnotes, short captions, and small
+% figures sit in the margin like glosses. Red lead is kept for section
+% numbers (rubrics) and, through packages/colors, for SPASM.
+%
+% Usage
+%   \usepackage{styles/tain}        the Insular layout (replaces the ICLR sty)
+%   \usepackage[iclr]{styles/tain}  after the ICLR sty: only the shims below, so
+%                                   the same section files compile under ICLR
+%   \usepackage[norubric]{styles/tain}  section numbers in ink, not minium
+%
+% Commands available under both shells
+%   \runningtitle{...}  short title for the running head (ignored under ICLR)
+%   \titledevice{...}   a mark above the title (ignored under ICLR)
+%   \sidecaption, marginfigure, figure*  from sidenotes; shimmed under ICLR
+%
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/tain}[2026/10/28 Insular preprint layout]
+
+\newif\iftain@iclr
+\newif\iftainrubric \tainrubrictrue
+\DeclareOption{iclr}{\tain@iclrtrue}
+\DeclareOption{norubric}{\tainrubricfalse}
+\ProcessOptions\relax
+
+\RequirePackage{xcolor}
+\RequirePackage{etoolbox}
+
+% The pigments. packages/colors defines the same values; these make the
+% style file usable before it is loaded.
+\providecolor{ink}{HTML}{1C1A17}
+\providecolor{woad}{HTML}{1F3A63}
+\providecolor{minium}{HTML}{A4352C}
+\providecolor{verdigris}{HTML}{4E9284}
+\providecolor{orpiment}{HTML}{C79A33}
+\providecolor{stone}{HTML}{8A8580}
+\providecolor{vellum}{HTML}{F2E8D5}
+
+\iftain@iclr
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Shims for the ICLR shell.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+  \RequirePackage{wrapfig}
+  \newcommand{\runningtitle}[1]{}
+  \newcommand{\titledevice}[1]{}
+  \newcommand{\tainsecnum}[1]{#1}
+  % A margin figure has nowhere to go; wrap it at half measure as before.
+  \newenvironment{marginfigure}[1][]{\begin{wrapfigure}{r}{0.5\columnwidth}}{\end{wrapfigure}}
+  \newenvironment{margintable}[1][]{\begin{table}[t]}{\end{table}}
+  % \sidecaption is written before the figure body so the gloss sits level
+  % with its top. Under ICLR the caption (and the \label right after it) is
+  % held back and set under the figure.
+  \def\tain@defcap{}
+  \newcommand{\sidecaption}[2][]{\gdef\tain@defcap{\caption{#2}}\tain@grablabel}
+  \newcommand{\tain@grablabel}{\@ifnextchar\label{\tain@grablabel@}{}}
+  \def\tain@grablabel@\label#1{\g@addto@macro\tain@defcap{\label{#1}}}
+  \AtEndEnvironment{figure}{\tain@defcap\global\let\tain@defcap\@empty}
+  \AtEndEnvironment{table}{\tain@defcap\global\let\tain@defcap\@empty}
+\else
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% The Insular layout.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\def\tain@active{}% packages/colab checks this before widening the page
+
+%%% Fonts. newtxmath wants amsmath, amsthm, and amssymb before it and bm after.
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{amsmath,amsthm,amssymb}
+\RequirePackage[p,osf]{cochineal}
+\RequirePackage[cochineal,vvarbb]{newtxmath}
+\RequirePackage{bm}
+\RequirePackage[varl,scaled=0.97]{inconsolata}
+\RequirePackage[kerning=true,tracking=true,spacing=true,factor=1500,stretch=50,selected=true,final]{microtype}
+% Small caps are tracked a little in the text and more in the headings.
+\SetTracking{encoding=*,shape=sc}{40}
+\SetTracking{encoding=*,shape=sc,size=12-}{90}
+
+%%% Sizes. 10.5 on 13.2 for Cochineal, which is cut small.
+\renewcommand\normalsize{%
+  \@setfontsize\normalsize{10.5}{13.2}%
+  \abovedisplayskip 9\p@ \@plus2\p@ \@minus4\p@
+  \abovedisplayshortskip \z@ \@plus3\p@
+  \belowdisplayshortskip 5\p@ \@plus3\p@ \@minus3\p@
+  \belowdisplayskip \abovedisplayskip
+  \let\@listi\@listI}
+\renewcommand\small{%
+  \@setfontsize\small{9.5}{11.8}%
+  \abovedisplayskip 7\p@ \@plus2\p@ \@minus3\p@
+  \abovedisplayshortskip \z@ \@plus2\p@
+  \belowdisplayshortskip 4\p@ \@plus2\p@ \@minus2\p@
+  \belowdisplayskip \abovedisplayskip
+  \def\@listi{\leftmargin\leftmargini \topsep 4\p@ \@plus2\p@ \@minus2\p@
+    \parsep 2\p@ \@plus\p@ \@minus\p@ \itemsep \parsep}}
+\renewcommand\footnotesize{%
+  \@setfontsize\footnotesize{8.5}{10.4}%
+  \abovedisplayskip 6\p@ \@plus2\p@ \@minus4\p@
+  \abovedisplayshortskip \z@ \@plus\p@
+  \belowdisplayshortskip 3\p@ \@plus\p@ \@minus2\p@
+  \belowdisplayskip \abovedisplayskip
+  \def\@listi{\leftmargin\leftmargini \topsep 3\p@ \@plus\p@ \@minus\p@
+    \parsep 2\p@ \@plus\p@ \@minus\p@ \itemsep \parsep}}
+\renewcommand\scriptsize{\@setfontsize\scriptsize{7.5}{9}}
+\renewcommand\tiny{\@setfontsize\tiny{6}{7}}
+\renewcommand\large{\@setfontsize\large{12.5}{15}}
+\renewcommand\Large{\@setfontsize\Large{15}{18}}
+\renewcommand\LARGE{\@setfontsize\LARGE{18}{22}}
+\renewcommand\huge{\@setfontsize\huge{21}{25}}
+\renewcommand\Huge{\@setfontsize\Huge{25}{30}}
+
+%%% Page. Inner margin narrower than the outer gloss column, head shorter
+%%% than the foot. US letter, one-sided so the gloss is always on the right.
+\RequirePackage[letterpaper,
+  left=1.0in, textwidth=5.1in, marginparsep=0.3in, marginparwidth=1.6in,
+  top=1.0in, textheight=8.6in,
+  headheight=14pt, headsep=0.3in, footskip=0.45in]{geometry}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0pt plus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\widowpenalty=10000
+\clubpenalty=10000
+\setlength{\marginparpush}{6pt}
+
+%%% Citations, as in the ICLR shell.
+\RequirePackage{natbib}
+\setcitestyle{authoryear,round,citesep={;},aysep={,},yysep={;}}
+\AtBeginDocument{\renewcommand{\bibfont}{\small}}
+\setlength{\bibsep}{2pt plus 1pt}
+
+%%% Headings. Small caps in the body black; the number is the rubric.
+\newcommand{\tainsecnum}[1]{\iftainrubric\textcolor{minium}{#1}\else #1\fi}
+\newcommand{\tainsecsep}{\enspace}
+\renewcommand{\@seccntformat}[1]{\tainsecnum{\csname the#1\endcsname}\tainsecsep}
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.0ex \@plus -0.8ex \@minus -.2ex}{1.6ex \@plus .2ex}%
+  {\large\scshape\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.3ex \@plus -0.6ex \@minus -.2ex}{1.0ex \@plus .2ex}%
+  {\normalsize\scshape\raggedright}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+  {-1.9ex \@plus -0.5ex \@minus -.2ex}{0.6ex \@plus .2ex}%
+  {\normalsize\itshape\raggedright}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+  {1.7ex \@plus .5ex \@minus .2ex}{-0.8em}{\normalsize\itshape}}
+\renewcommand\subparagraph{\@startsection{subparagraph}{5}{\parindent}%
+  {1.7ex \@plus .5ex \@minus .2ex}{-0.8em}{\normalsize\scshape}}
+
+%%% A row of red-lead dots, for the title page.
+\newcommand{\taindots}[1][9]{%
+  \begingroup
+  \count@=0
+  \loop\ifnum\count@<#1
+    \textcolor{minium}{\raisebox{0.55ex}{\rule{1.2pt}{1.2pt}}}%
+    \advance\count@ 1
+    \ifnum\count@<#1 \hspace{0.42em}\fi
+  \repeat
+  \endgroup}
+
+%%% Title page.
+\def\@titledevice{}
+\def\@runningtitle{}
+\def\@tainheadnote{Preprint.}
+\newcommand{\titledevice}[1]{\gdef\@titledevice{#1}}
+\newcommand{\runningtitle}[1]{\gdef\@runningtitle{#1}}
+\newcommand{\tainheadnote}[1]{\gdef\@tainheadnote{#1}}
+% Author grid: the first row of each block is the name in small caps,
+% the rows under it are the affiliation in stone.
+\newcount\tain@row
+\newcommand{\tain@authorcell}{%
+  \ifnum\tain@row=0 \normalsize\scshape\else\small\color{stone}\fi
+  \global\advance\tain@row 1 }
+\RequirePackage{array}
+\renewcommand\maketitle{\par
+  \begingroup
+    % Author marks: the Insular set from packages/ornament when it is loaded.
+    % \the\c@footnote is expanded first so the mark is fixed inside \@thanks.
+    \ifdefined\insularfnsymbol
+      \def\thefootnote{\expandafter\insularfnsymbol\expandafter{\the\c@footnote}}%
+    \else
+      \renewcommand\thefootnote{\@fnsymbol\c@footnote}%
+    \fi
+    % Marks sit side by side after the name; in the notes they are drawn at
+    % text size (they are small pictures, a superscript would shrink them).
+    \def\@makefnmark{\hbox{\kern0.1em\@textsuperscript{\normalfont\@thefnmark}}}%
+    \long\def\@makefntext##1{\parindent 1em\noindent
+            \hb@xt@1.8em{\hss{\normalfont\@thefnmark}\kern0.3em}##1}%
+    \newpage
+    \global\@topnum\z@
+    \@maketitle
+    \thispagestyle{tainfirst}\@thanks
+  \endgroup
+  \setcounter{footnote}{0}%
+  \global\let\thanks\relax
+  \global\let\maketitle\relax
+  \global\let\@maketitle\relax
+  \global\let\@thanks\@empty
+  \global\let\@author\@empty
+  \global\let\@title\@empty
+  \global\let\title\relax
+  \global\let\author\relax
+  \global\let\and\relax}
+\def\@maketitle{%
+  \newpage\null
+  \vskip 0.2em
+  \begin{center}%
+    \ifx\@titledevice\@empty\else{\@titledevice\par}\vskip 1.0em\fi
+    {\LARGE\scshape\@title\par}%
+    \vskip 0.7em
+    {\taindots\par}%
+    \vskip 1.5em
+    {\normalsize\lineskip .5em
+      \global\tain@row=0
+      \def\And{\end{tabular}\hfil\linebreak[0]\hfil
+        \global\tain@row=0 \begin{tabular}[t]{>{\tain@authorcell}c}\ignorespaces}%
+      \def\AND{\end{tabular}\hfil\linebreak[4]\hfil
+        \global\tain@row=0 \begin{tabular}[t]{>{\tain@authorcell}c}\ignorespaces}%
+      \begin{tabular}[t]{>{\tain@authorcell}c}\@author\end{tabular}\par}%
+  \end{center}%
+  \par\vskip 1.8em}
+
+%%% Running head: short title in stone, folio at the head of the gloss column.
+\RequirePackage{fancyhdr}
+\newlength{\tain@glosswidth}
+\AtBeginDocument{\setlength{\tain@glosswidth}{\dimexpr\marginparsep+\marginparwidth\relax}}
+\fancypagestyle{tain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+  \fancyheadoffset[R]{\tain@glosswidth}%
+  \fancyhead[L]{\small\scshape\color{stone}\@runningtitle}%
+  \fancyhead[R]{\makebox[\tain@glosswidth][l]{\hspace*{\marginparsep}\small\color{ink}\thepage}}%
+  \fancyfoot[L]{\small\color{stone}\@tainheadnote}%
+}
+\fancypagestyle{tainfirst}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+  \fancyfoot[L]{\small\color{stone}\@tainheadnote}%
+}
+\pagestyle{tain}
+
+%%% Abstract: a small-caps word, then the text on a narrower measure.
+\renewenvironment{abstract}{%
+  \vskip 0.3em
+  \begin{center}{\normalsize\scshape Abstract}\end{center}%
+  \vskip -0.4em
+  \list{}{\leftmargin 1.5em \rightmargin\leftmargin \listparindent\parindent
+    \itemindent\z@ \parsep\z@ \@plus 1\p@}%
+  \item\relax\small\noindent\ignorespaces}%
+  {\endlist\vskip 1.0em}
+
+%%% Captions and the gloss margin.
+\RequirePackage[font=small,labelfont=sc,labelsep=period,justification=justified]{caption}
+\RequirePackage[oneside]{sidenotes}
+\captionsetup{skip=6pt}
+\DeclareCaptionStyle{sidecaption}{font=footnotesize,labelfont=sc,labelsep=period,justification=raggedright,singlelinecheck=false}
+\DeclareCaptionStyle{marginfigure}{font=footnotesize,labelfont=sc,labelsep=period,justification=raggedright,singlelinecheck=false}
+\DeclareCaptionStyle{margintable}{font=footnotesize,labelfont=sc,labelsep=period,justification=raggedright,singlelinecheck=false}
+% Wide floats run across the gloss column, but their captions stay within the
+% text column, so the page keeps its text edge.
+\DeclareCaptionStyle{widefigure}{font=small,labelfont=sc,labelsep=period,justification=justified,
+  margin={0pt,\dimexpr\marginparsep+\marginparwidth\relax},singlelinecheck=false}
+\DeclareCaptionStyle{widetable}{font=small,labelfont=sc,labelsep=period,justification=justified,
+  margin={0pt,\dimexpr\marginparsep+\marginparwidth\relax},singlelinecheck=false}
+% Everything in the margin is footnotesize, ragged, and set with marginnote so
+% a note inside a caption or a list still lands beside its line.
+\renewcommand*{\marginfont}{\footnotesize\color{ink}}
+\RenewDocumentCommand\@sidenotes@placemarginal{+m +m}{%
+  \IfNoValueOrEmptyTF{#1}{\marginnote{#2}}{\marginnote{#2}[#1]}}
+% The gloss itself carries a plain number and a period, not a superscript.
+\RenewDocumentCommand\sidenotetext{o o +m}{%
+  \IfNoValueOrEmptyTF{#1}
+    {\@sidenotes@placemarginal{#2}{\tain@glossmark{\thesidenote}#3}\refstepcounter{sidenote}}
+    {\@sidenotes@placemarginal{#2}{\tain@glossmark{#1}#3}}}
+\newcommand{\tain@glossmark}[1]{\textcolor{minium}{#1}.\,}
+% Footnotes become glosses. After hyperref has had its turn with \footnote.
+\AtBeginDocument{\let\footnote\sidenote}
+
+%%% Algorithm floats: thin ink rules, small-caps caption label.
+\newcommand\fs@insular{\def\@fs@cfont{\scshape}\let\@fs@capt\floatc@ruled
+  \def\@fs@pre{{\color{ink}\hrule height.6pt depth0pt}\kern3pt}%
+  \def\@fs@post{\kern3pt{\color{ink}\hrule height.6pt}\relax}%
+  \def\@fs@mid{\kern3pt{\color{stone}\hrule height.3pt}\kern3pt}%
+  % \csname: a bare \iftrue here would unbalance the \iftain@iclr skip.
+  \expandafter\let\expandafter\@fs@iftopcapt\csname iftrue\endcsname}
+\AtEndPreamble{%
+  \ifcsname fs@ruled\endcsname
+    \ifcsname fst@algorithm\endcsname
+      \floatstyle{insular}\restylefloat{algorithm}%
+    \fi
+  \fi
+  \captionsetup[algorithm]{font=small,labelfont=sc,labelsep=period}%
+  \ifcsname lstlistingname\endcsname
+    \captionsetup[lstlisting]{font=small,labelfont=sc,labelsep=period}%
+    \captionsetup[listing]{font=small,labelfont=sc,labelsep=period}%
+  \fi}
+
+\fi % \iftain@iclr
+\endinput

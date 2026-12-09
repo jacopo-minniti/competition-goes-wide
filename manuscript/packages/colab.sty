@@ -1,0 +1,77 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%`packages/colab.sty` contains macros and commands for authors to leave comments. It provides a quick way to hide all the comments when you are ready to submit or if you want to see the true length of the paper. To hide all the comments and annotations, uncomment the `%\readytosubmit` line in `packages/colab.sty`. Note that when commented, i.e., not ready to submit, in addition to the comments being visible in the pdf, the margins of the pdf will also be relaxed to accommodate the comments. If you are using this file as a drop-in in some other latex project, the relaxation of margin might raise errors or give warnings. For example, the ICML template raises errors when the margins are relaxed. You should not worry about these error. They will disappear when you uncomment the `%\readytosubmit` line.
+%
+%
+%Each author gets their own color. There are three commands defined for three authors. I suggest naming the commands using the initials of the authors. Modify the following lines to change the initials:
+%
+%```
+%% Commands for people to comment (inline boxed; customize color and label)
+%\newcommand{\dhruvesh}[1]{\colabinlinecomment{red}{DP}{#1}}
+%\newcommand{\dnp}[1]{\colabinlinecomment{red}{DP}{#1}}
+%\newcommand{\vp}[1]{\colabinlinecomment{magenta}{VP}{#1}}
+%\newcommand{\kc}[1]{\colabinlinecomment{lightgreen}{KC}{#1}}
+%```
+%
+%You may use `\dnp{}`, etc. to leave inline boxed author comments in the flow of text.
+%Additionally, there is a common `\TODO{}` command for longer margin todo notes.
+%
+%1. `\TODO{}`: Common margin TODO note that can be used by anyone.
+%2. `\sout{}`: Stands for "strike out". Use this to mark text that you think should be removed. In the submission ready version, the marked text will not be visible.
+%3. `\Comment{}`: Use this to leave an inline (not a todo note comment) comment in red color. This will not be visible in the submission ready version.
+%4. `\na{}`: Usually used in combination with `\sout{}`, like `\sout{something to remove}\na{something added in its place}` to highlight, in green, the new text added. The green color will not be visible in the submission ready version.
+%5. `\mr{}`: Stands for "maybe remove". It is a suggestion to remove some text. The text will be highlighted in gray. The text will not be removed in the submission ready version, and will appear as normal text. This is a milder version of `\sout{}`, which removes the text in the submission ready version.
+%6. `\todoCite{}`: Placeholder for a citation that still needs to be added. Shows gray `[cite]` in draft mode; invisible in the submission ready version. The optional argument is ignored (use it as a reminder, e.g. `\todoCite{author2024}`).
+%7. Author macros (`\dhruvesh{}`, `\dnp{}`, `\vp{}`, `\kc{}`, etc.): **inline** boxed comments (`\fbox{Initials}` + italic body). Use for in-flow notes, especially in ideas docs. `\TODO{}` is a **margin** todo for longer general notes.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage[colorinlistoftodos,textsize=tiny]{todonotes}
+%-----------------------Extra commands for collaboration-----------------
+\usepackage[normalem]{ulem}
+\newif\ifsubmissionready
+\submissionreadyfalse
+\def\readytosubmit{\global\submissionreadytrue}
+
+%\readytosubmit % Uncomment this to hide comments and annotations before submitting
+
+\definecolor{blue}{RGB}{0, 93, 170}			%Go Big Blue!
+\definecolor{darkgreen}{RGB}{0, 102, 0}
+\definecolor{lightskyblue}{rgb}{0.53, 0.81, 0.98}
+\definecolor{lightgreen}{rgb}{0.56, 0.93, 0.56}
+\definecolor{palegoldenrod}{rgb}{0.93, 0.91, 0.67}
+\newcommand{\points}[1]{\ifsubmissionready\else{\textbf{Points: }\color{darkgreen}#1}\fi}
+% relax margins for todonotes. The Insular layout (styles/tain) already has a
+% wide gloss margin, so it is left alone.
+\ifdefined\tain@active\else
+\ifsubmissionready\else\paperwidth=\dimexpr \paperwidth + 6cm\relax\fi
+\ifsubmissionready\else\oddsidemargin=\dimexpr\oddsidemargin + 3cm\relax\fi
+\ifsubmissionready\else\evensidemargin=\dimexpr\evensidemargin + 3cm\relax\fi
+\ifsubmissionready\else\marginparwidth=\dimexpr \marginparwidth + 3cm\relax\fi
+\fi
+
+% Inline boxed author comments
+\newcommand{\colabinlinecomment}[3]{%
+  \ifsubmissionready\else\noindent{\color{#1}{\bf\fbox{#2}} {\it #3}}\fi
+}
+
+% Commands for people to comment
+\newcommand{\dhruvesh}[1]{\colabinlinecomment{red}{DP}{#1}}
+\newcommand{\dnp}[1]{\colabinlinecomment{red}{DP}{#1}}
+\newcommand{\vp}[1]{\colabinlinecomment{magenta}{VP}{#1}}
+\newcommand{\kc}[1]{\colabinlinecomment{lightgreen}{KC}{#1}}
+
+% common todo command
+\newcommand{\TODO}[1]{\ifsubmissionready\else\todo[color=lightskyblue]{\textbf{TODO:} \textit{#1}}\fi}
+% inline comment
+\newcommand{\Comment}[1]{\ifsubmissionready\else\textcolor{red}{\textit{#1}}\fi}
+
+% command to highligh changes. Kept for submission
+\newcommand{\na}[1]{\ifsubmissionready#1\else\textcolor{darkgreen}{#1}\fi}
+
+% command to suggest removal
+\newcommand{\mr}[1]{\ifsubmissionready#1\else\textcolor{gray}{#1}\fi}
+\newcommand{\Hide}[1]{}
+\let\oldsout\sout
+\renewcommand{\sout}[1]{\ifsubmissionready\else\oldsout{#1}\fi}
+
+% pending citations
+\newcommand{\todoCite}[1]{\ifsubmissionready\else{\color{gray} [cite]}\fi}

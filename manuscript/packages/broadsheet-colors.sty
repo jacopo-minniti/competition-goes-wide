@@ -1,0 +1,79 @@
+% broadsheet-colors.sty
+% Broadsheet deck/design-system palette, exported for LaTeX.
+% Same conventions as packages/colors.sty — load after xcolor.
+%
+% \usepackage{xcolor}
+
+% ---- Core roles -------------------------------------------------------
+\definecolor{bs_paper}{HTML}{F3F2F2}   % page ground
+\definecolor{bs_surface}{HTML}{EAE9E9} % raised surface / card fill
+\definecolor{bs_ink}{HTML}{201E1D}     % body text, rules
+\definecolor{bs_cyan}{HTML}{0088B0}    % accent 1 — interactive / primary spot
+\definecolor{bs_magenta}{HTML}{D6006C} % accent 2 — rarer second spot
+\definecolor{bs_yellow}{HTML}{EDBB00}  % third process ink, print treatments only
+
+% ---- Neutral ramp (100 lightest -> 900 darkest) -----------------------
+\definecolor{bs_grey_100}{HTML}{F8F4F4}
+\definecolor{bs_grey_200}{HTML}{EAE7E7}
+\definecolor{bs_grey_300}{HTML}{D7D3D3}
+\definecolor{bs_grey_400}{HTML}{BAB6B6}
+\definecolor{bs_grey_500}{HTML}{9B9797}
+\definecolor{bs_grey_600}{HTML}{7D7979}
+\definecolor{bs_grey_700}{HTML}{605D5D}
+\definecolor{bs_grey_800}{HTML}{444141}
+\definecolor{bs_grey_900}{HTML}{2D2B2B}
+
+% ---- Cyan ramp --------------------------------------------------------
+\definecolor{bs_cyan_100}{HTML}{E9F8FF}
+\definecolor{bs_cyan_200}{HTML}{CBEEFF}
+\definecolor{bs_cyan_300}{HTML}{99E0FF}
+\definecolor{bs_cyan_400}{HTML}{62C5EE}
+\definecolor{bs_cyan_500}{HTML}{38A6CF}
+\definecolor{bs_cyan_600}{HTML}{1186AC}
+\definecolor{bs_cyan_700}{HTML}{006786}
+\definecolor{bs_cyan_800}{HTML}{004961}
+\definecolor{bs_cyan_900}{HTML}{0A303E}
+
+% ---- Magenta ramp -----------------------------------------------------
+\definecolor{bs_magenta_100}{HTML}{FFF1F4}
+\definecolor{bs_magenta_200}{HTML}{FFDEE6}
+\definecolor{bs_magenta_300}{HTML}{FFC0D0}
+\definecolor{bs_magenta_400}{HTML}{FF90B1}
+\definecolor{bs_magenta_500}{HTML}{FF458E}
+\definecolor{bs_magenta_600}{HTML}{D82071}
+\definecolor{bs_magenta_700}{HTML}{AA0B56}
+\definecolor{bs_magenta_800}{HTML}{790E3D}
+\definecolor{bs_magenta_900}{HTML}{4B1528}
+
+% ---- Derived ----------------------------------------------------------
+\colorlet{bs_divider}{bs_ink!16!bs_paper}
+
+% ---- Semantic roles as used in the slides ------------------------------
+% Body copy in an accent must use the deep step (700); the base accents
+% clear 3:1 against paper, enough for rules, icons and large type only.
+\colorlet{bs_text_muted}{bs_grey_700}
+\colorlet{bs_text_faint}{bs_grey_600}
+\colorlet{bs_rule}{bs_grey_400}
+
+\colorlet{bs_tok_fill}{bs_grey_100}      % ordinary token fill
+\colorlet{bs_tok_text}{bs_grey_900}
+\colorlet{bs_mask_border}{bs_grey_400}   % masked / not-yet-decided token
+\colorlet{bs_mask_text}{bs_grey_400}
+
+\colorlet{bs_current_fill}{bs_cyan_100}  % token being generated now
+\colorlet{bs_current_border}{bs_cyan_500}
+\colorlet{bs_current_text}{bs_cyan_700}
+
+\colorlet{bs_target_fill}{bs_magenta_500} % target / committed path
+\colorlet{bs_target_border}{bs_magenta_700}
+\colorlet{bs_error}{bs_magenta_700}       % invalid token, wrong turn
+
+% ---- Optional: repoint the paper's existing roles onto this palette ----
+% \colorlet{mask}{bs_mask_border}
+% \colorlet{unmask}{bs_current_text}
+% \colorlet{ins}{bs_cyan_700}
+% \colorlet{drop}{bs_magenta_700}
+% \colorlet{flexmdm}{bs_magenta_800}
+% \colorlet{flexmdm_light}{bs_magenta_300}
+% \colorlet{lflexmdm}{bs_cyan_800}
+% \colorlet{lflexmdm_light}{bs_cyan_300}

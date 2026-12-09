@@ -1,0 +1,56 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath}
+\usepackage{microtype}
+
+\title{How Width Changes Feature Competition}
+\author{Paper outline}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+Ask why a wider model may learn a feature more readily when both widths can fit the full mixture. Motivate a sparse, long-tailed feature model in which several features can matter in the same context. Preview competition on a shared example, suppression before an exposure, and erosion afterward.
+
+\section{Related Work}
+\subsection{Width and rare-task learning}
+Use Huang et al. to motivate joint learning, finite exposure, and interference.
+\subsection{Feature geometry and learning dynamics}
+Connect superposition and gradient starvation to the readout and encoder gradients we can measure.
+\subsection{Retention between exposures}
+Distinguish learning from an exposure from preserving its benefit over later updates.
+
+\section{Model and Comparison Protocol}
+\subsection{Sparse mixtures and a shared optimum}
+Define the power-law marginals, co-active inputs, joint objective, and a benchmark in which both widths admit the same exact reconstruction. Keep the undercomplete setting as a separate comparison.
+\subsection{Controlling overlap, co-occurrence, and width}
+Specify signed overlap through the distribution of initial feature directions and co-occurrence through the joint law of their masks. Vary them independently when feasible, holding the marginal rates and feature inventory fixed. The default has independent masks and zero mean signed overlap at random initialization. Individual overlaps are nonzero and all directions can learn. State the parameter regime for each theorem.
+\subsection{Ordinary training and exposure probes}
+Train all directions on the full loss. Pair widths on data and exposures and compare at matched reconstruction where relevant. Report interventions alongside the ordinary baseline to isolate individual gradient terms.
+
+\clearpage
+\section{Width and Feature Competition}
+\subsection{Competition during a shared example}
+\paragraph{Theory.} Derive how gradients from other present targets interact with the focal update. A short-training result already isolates a competing encoder gradient from unused outputs with the focal gate open. The present-target interaction and its dependence on overlap and co-occurrence are open.
+\paragraph{Ordinary toy training.} Compare focal updates and acquisition across widths and joint-input laws. Use the same loss and freely moving directions. The controlled overlap and co-occurrence sweeps are open.
+
+\subsection{False-positive suppression before an exposure}
+\paragraph{Theory.} Derive how absent-example correction reduces access to the focal gradient. Give the width law for the background score and budgeted cutoff after common learning, with its controlled assumptions.
+\paragraph{Ordinary toy training.} Compare cutoff, available supervision, and exposure benefit under homogeneous initialization at matched common reconstruction. Use gradient interventions to test the mechanism. Add the joint-capacity benchmark and the overlap and co-occurrence sweeps when available.
+
+\subsection{Retention after an exposure}
+\paragraph{Theory.} Derive the exact absence update and distinguish gain changes from score changes. Separate focal suppression from drift caused by updating other features. Dependence on width, overlap, and co-occurrence is open.
+\paragraph{Ordinary toy training.} Match immediate exposure benefit, then compare what survives across widths and gap lengths. Track both active and absent error. The geometry and co-occurrence sweeps are open.
+
+\section{Tests in Larger Models}
+Placeholder. Design a recurring rare-exposure probe and look for the three signatures in normal training.
+
+\section{Discussion}
+Separate the effects of width supported by the experiments from questions about reaching a shared optimum. Discuss how co-occurrence and geometry could amplify, weaken, or reverse each effect.
+
+\appendix
+\section{Proofs and Capacity Guarantees}
+Collect proofs, the per-feature population error bound, and the precise conditions for the shared optimum.
+
+\end{document}

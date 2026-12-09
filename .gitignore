@@ -1,0 +1,40 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+.env
+.env.*
+!.env.example
+
+# Local experiment outputs and Finder metadata
+/runs/
+/papers/
+.DS_Store
+
+# LaTeX build and auxiliary files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.xdv
+*.synctex
+/manuscript/.deps
+/manuscript/*.pdf

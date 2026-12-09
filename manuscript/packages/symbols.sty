@@ -1,0 +1,10 @@
+% Project specific symbols that are not covered in any other package should be added here.
+\usepackage{amsfonts}
+\newcommand{\trainData}{\ensuremath{\mathcal D_{\textnormal{train}}}} % use \textnormal instead of \text or \textrm to match the font of the surrounding text.
+\newcommand{\testData}{\ensuremath{\mathcal D_{\textnormal{test}}}}
+\newcommand{\valData}{\ensuremath{\mathcal D_{\textnormal{val}}}}
+\newcommand{\mask}{\ensuremath{[\textsc{m}]}}
+\newcommand{\vocab}{\ensuremath{\mathcal{V}}}
+\newcommand{\indic}[2]{\ensuremath{\delta_{#1}(#2)}}
+\newcommand{\indicone}[1]{\ensuremath{\delta(#1)}}
+\DeclareMathOperator{\len}{\ell}

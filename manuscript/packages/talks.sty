@@ -1,0 +1,194 @@
+% talks.sty — Beamer / poster utilities for diffusion-style talks.
+%
+% Provides:
+%   noisingtightbox   tcolorbox style for the light-gray panel containers
+%   \talkemph         bold colored emphasis, color bound to \talkemphcolor
+%   \rolehighlight    inline tcbox highlight, parametric in background color
+%   tightenum         compact enumerate environment
+%   slimeq            display-math environment with reduced vertical skip
+%   \fitdisplay       resize an equation body to \linewidth
+%
+% Load order: colors.sty → talks.sty (→ diffusiontikz.sty if TikZ figures needed)
+% The talkemphcolor, cics_*, and role_* colorlets come from colors.sty.
+%
+% The noisingtightbox style and \talkemph are taken directly from
+% IDLM-New/talks/aistats/main.tex (lines 17-31, 140).
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{talks}[2026/05/10 Beamer/poster utilities for diffusion-style talks]
+
+\RequirePackage{xcolor}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{graphicx}    % for \resizebox in \fitdisplay
+\RequirePackage{ragged2e}    % for \justifying / \raggedright in tightenum
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% region: Panel container style
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\tcbset{%
+  % Very light gray panel — subtle background so the panel does not compete
+  % with the content inside.  Used around TikZ figures and algorithm blocks.
+  % Source: IDLM-New/talks/aistats/main.tex:17-31
+  noisingtightbox/.style={%
+    colback=cics_gray!3!white,
+    colframe=cics_gray!70!white,
+    boxrule=0.3pt,
+    arc=1pt,
+    left=2pt,
+    right=2pt,
+    top=2pt,
+    bottom=2pt,
+  }%
+}
+
+% endregion: Panel container style
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% region: Text emphasis
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \talkemph{<text>}  — bold, colored emphasis for slide body text.
+% The color is controlled by the `talkemphcolor` colorlet defined in colors.sty
+% (default: cics_blue).  Re-bind before use if you want a different emphasis
+% color for a particular deck:
+%   \colorlet{talkemphcolor}{cics_orange}
+% Source: IDLM-New/talks/aistats/main.tex:140
+\newcommand{\talkemph}[1]{\textcolor{talkemphcolor}{\textbf{#1}}}
+
+% \rolehighlight{<colorname>}{<text>}
+%
+% Parametric inline tcbox highlight — the background is the named color.
+% Use this as the primitive; define paper-specific aliases on top of it:
+%
+%   % In a masked-diffusion deck:
+%   \newcommand{\maskhighlight}[1]{\rolehighlight{role_a}{#1}}
+%   \newcommand{\unmaskhighlight}[1]{\rolehighlight{role_b}{#1}}
+%
+%   % IDLM-style names (matching IDLM-New/packages/colors.sty:74-95):
+%   \newcommand{\jointhighlight}[1]{\rolehighlight{role_a}{#1}}
+%   \newcommand{\independenthighlight}[1]{\rolehighlight{role_b}{#1}}
+\newcommand{\rolehighlight}[2]{%
+  \tcbox[%
+    on line,
+    colback=#1,
+    colframe=#1,
+    boxsep=0pt,
+    left=1pt, right=1pt, top=0pt, bottom=0pt,
+    arc=0pt,
+  ]{#2}%
+}
+
+% \rolebox{<bgcolor>}{<framecolor>}{<heading>}{<body>}
+%
+% Compact tcolorbox with a colored-bold inline heading followed by prose or
+% math body.  bgcolor and framecolor are xcolor expressions.
+%
+% Use for "Supervision / Predictions" style annotation panels in architecture
+% and denoising slides.  Inline \[…\] display math inside the body argument
+% works normally.
+%
+% Source pattern: IDLM-New/talks/aistats/main.tex lines 659-699.
+%
+% Default color pairs (IDLM convention):
+%   Supervision / target : bgcolor=cics_orange!6!white, frame=cics_orange!45!white
+%   Prediction  / model  : bgcolor=cics_blue!5!white,   frame=cics_blue!35!white
+%
+% Example:
+%   \rolebox{cics_orange!6!white}{cics_orange!45!white}
+%           {\textcolor{cics_orange}{\textbf{Supervision.}}}
+%           {Delete tokens from $\x_0$ … \[ q(i,w) = \ldots \]}
+%
+%   \vspace{0.2em}
+%
+%   \rolebox{cics_blue!5!white}{cics_blue!35!white}
+%           {\textcolor{cics_blue}{\textbf{Predictions.}}}
+%           {The transformer encodes … \[ \hat p_t^\theta \propto \ldots \]}
+\newcommand{\rolebox}[4]{%
+  \begin{tcolorbox}[%
+    colback=#1,%
+    colframe=#2,%
+    boxrule=0.4pt,%
+    arc=1pt,%
+    left=2pt, right=2pt, top=2pt, bottom=2pt,%
+  ]%
+    #3\space #4%
+  \end{tcolorbox}%
+}
+
+% endregion: Text emphasis
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% region: Compact enumerate
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% tightenum — enumerate with all vertical spacing removed.
+% Equivalent to the \setlength block at IDLM-New/talks/aistats/main.tex:487-494.
+% Use inside tcolorbox panels or anywhere vertical space is precious.
+%
+% Example:
+%   \begin{tightenum}
+%     \item Sample $t \sim \Uniform[0,T]$.
+%     \item Sample $d \sim \Poisson(\bar\sigma_{0,t})$.
+%   \end{tightenum}
+\newenvironment{tightenum}{%
+  \begingroup
+  \raggedright
+  \setlength{\leftmargini}{1.1em}%
+  \setlength{\labelsep}{0.32em}%
+  \setlength{\itemsep}{0pt plus 0pt minus 0pt}%
+  \setlength{\parskip}{0pt}%
+  \setlength{\parsep}{0pt}%
+  \setlength{\topsep}{0pt}%
+  \setlength{\partopsep}{0pt}%
+  \setlength{\itemindent}{0pt}%
+  \begin{enumerate}%
+}{%
+  \end{enumerate}%
+  \endgroup
+}
+
+% endregion: Compact enumerate
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% region: Compact display math
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% slimeq — display-math environment with reduced above/below skip (2pt each).
+% Equivalent to the \setlength pair at IDLM-New/talks/aistats/main.tex:510-511.
+% Use when a tcolorbox or column is too narrow to absorb standard display spacing.
+%
+% Example:
+%   \begin{slimeq}
+%     p_{t|s}(\ldots) = \ldots
+%   \end{slimeq}
+\newenvironment{slimeq}{%
+  \setlength{\abovedisplayskip}{2pt}%
+  \setlength{\belowdisplayskip}{2pt}%
+}{%
+}
+
+% \fitdisplay{<equation body>}
+%
+% Scales <equation body> horizontally to exactly \linewidth using \resizebox.
+% The body is set in \displaystyle math mode.
+% Source: IDLM-New/talks/aistats/main.tex:516-530 pattern.
+%
+% Example:
+%   \begin{slimeq}
+%     \[\fitdisplay{
+%       p_{t|s}^{\textnormal{joint}}\bigl((m,\seqy)\mid(n,\seqx)\bigr) = \ldots
+%     }\]
+%   \end{slimeq}
+\newcommand{\fitdisplay}[1]{%
+  \resizebox{\linewidth}{!}{$\displaystyle #1$}%
+}
+
+% endregion: Compact display math
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

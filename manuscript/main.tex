@@ -1,0 +1,93 @@
+\pdfoutput=1
+\documentclass{article}
+
+\PassOptionsToPackage{usenames,dvipsnames,table}{xcolor}
+\usepackage{styles/tain}
+\usepackage{xcolor}
+\usepackage[colorlinks,linktoc=all]{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{packages/colors}
+\usepackage{packages/ornament}
+
+\title{How Width Changes Feature Competition}
+
+\author{Jacopo Minniti \\
+  Minerva University \\
+  \texttt{jacopo@uni.minerva.edu}
+  \And
+  John Levitt \\
+  Minerva University \\
+  \texttt{jlevitt@minerva.edu}
+}
+
+\runningtitle{How Width Changes Feature Competition}
+
+\hypersetup{
+  citecolor=woad,
+  linkcolor=minium,
+  urlcolor=woad,
+  pdftitle={How Width Changes Feature Competition},
+  pdfauthor={Jacopo Minniti, John Levitt},
+}
+
+\usepackage{cleveref}
+\crefname{appendix}{appendix}{appendices}
+\Crefname{appendix}{Appendix}{Appendices}
+
+\usepackage{etoc}
+\raggedbottom
+
+\begin{document}
+\etocdepthtag.toc{mtchapter}
+\etocsettagdepth{mtchapter}{subsection}
+\etocsettagdepth{mtappendix}{none}
+
+\maketitle
+
+\begin{abstract}
+  Larger deep learning models learn capabilities that smaller models do not. Lots of work of why parameter scaling helps learning more complex functions are largely well, spanning sample complexity improvements to...
+  More surprising, larger models seem to be more efficient at learning even when even the smalelr model is capable of representing the data generating function.
+  Empirically it is a robust result that larger models once being trained heavily showing how the effect of parameter size is not only in representation capacity but in the learning dynamics.
+  In this work we explore the hypothesis that wider models avoid competition effects between features. We develop a toy model of features learning with a power law input freqwuencies inspired by language.
+  We show that competition effects enter in the dynamics through (i)..., (ii)..., and (iii)
+  We then take these insights and empirically see how they show up in real world models, showing that....
+\end{abstract}
+
+\section{Introduction}
+Placeholder for the introduction.
+
+\section{Method}
+Placeholder for the method.
+
+\section{Experiments}
+Placeholder for the experiments.
+
+\section{Conclusion}
+Placeholder for the conclusion.
+
+\mainfinis
+
+\bibliographystyle{styles/iclr2027_conference}
+\bibliography{references}
+
+\newpage
+\appendix
+\insulardots
+\usegaelicappendix
+\crefalias{section}{appendix}
+\crefalias{subsection}{appendix}
+\crefalias{subsubsection}{appendix}
+
+\etocdepthtag.toc{mtappendix}
+\etocsettagdepth{mtchapter}{none}
+\etocsettagdepth{mtappendix}{subsubsection}
+\etocsettocstyle{
+\section*{Appendix}}{}
+\tableofcontents
+
+\section{Additional Details}
+Placeholder for appendix content.
+
+\end{document}

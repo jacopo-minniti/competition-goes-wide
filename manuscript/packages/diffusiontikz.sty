@@ -1,0 +1,265 @@
+% diffusiontikz.sty — Token-grid TikZ primitives for diffusion-style figures.
+%
+% Loadable from any document class (beamer, article, standalone, …).
+% Provides geometry registers, shared TikZ styles, and four helper macros:
+%   \difftokenrow    place a row of labelled token nodes
+%   \diffopmark      draw a curved op-arc between two nodes
+%   \difftimeaxis    draw a vertical labelled time arrow
+%   \diffphantomarcs scope-wrap arcs in opacity=0 for bbox matching
+%
+% Load order (recommended): colors.sty → talks.sty → diffusiontikz.sty
+% The ink / woad / minium / verdigris colors come from packages/colors.sty.
+%
+% The default geometry and style values are taken directly from the
+% IDLM-New/talks/aistats/main.tex token-panel figures (lines 249-394).
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{diffusiontikz}[2026/05/10 Token-grid TikZ primitives for diffusion-style figures]
+
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+\usetikzlibrary{positioning,calc}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% region: Geometry registers
+% Override per-figure with \renewcommand before the tikzpicture.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\difftokboxw}{0.55cm}     % token node minimum width
+\newcommand{\difftokboxh}{0.55cm}     % token node minimum height
+\newcommand{\difftokboxsep}{0.10cm}   % gap between adjacent token centres
+\newcommand{\diffrowsep}{0.9cm}       % vertical distance between rows
+\newcommand{\diffarcbend}{42}         % bend angle for op-arcs (flowtokentop)
+
+% endregion: Geometry registers
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% region: TikZ styles
+% Applied globally (outside any tikzpicture) so they are available to all
+% figures in the document.  A figure can override individual styles locally:
+%   \tikzset{tokendrop/.append style={fill=mycolor}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\tikzset{
+  % Base token box.
+  token/.style={
+    draw=ink,
+    rounded corners=1pt,
+    minimum width=\difftokboxw,
+    minimum height=\difftokboxh,
+    font=\scriptsize,
+    fill=white,
+  },
+  % Token marked for deletion / masking (minium, the SPASM mark).
+  tokendrop/.style={
+    token,
+    fill=maskfill,
+  },
+  % Token produced by insertion (verdigris).
+  tokeninsert/.style={
+    token,
+    fill=gapfill,
+  },
+  % Masked token.
+  tokenmask/.style={
+    token,
+    fill=maskfill,
+  },
+  % Small latent-representation box (used for latent / continuous models).
+  repr/.style={
+    draw=ink,
+    rounded corners=1pt,
+    minimum width=\difftokboxw,
+    minimum height=0.42cm,
+    font=\tiny,
+  },
+  % Wide block label (e.g. encoder / decoder boxes in architecture slides).
+  block/.style={
+    draw=ink,
+    rounded corners=2pt,
+    fill=woad!8!white,
+    minimum width=4.85cm,
+    font=\scriptsize,
+    align=center,
+  },
+  % Header box (light blue tint).
+  head/.style={
+    draw=ink,
+    rounded corners=2pt,
+    fill=woad!8!white,
+    font=\scriptsize,
+    align=center,
+  },
+  % Target / loss box (light orange tint).
+  target/.style={
+    draw=ink,
+    rounded corners=2pt,
+    fill=minium!10!white,
+    minimum height=0.5cm,
+    font=\scriptsize,
+    align=center,
+  },
+  % Generic directed flow arrow.
+  flow/.style={->, thick, ink},
+  % Dashed supervision arrow (e.g. training objective).
+  superviseflow/.style={->, dashed, thick, minium},
+  % Op-arc: curved arrow above tokens marking an operation (insert / mask / etc.).
+  % Rename of "flowtokentop" from the IDLM deck.
+  oparc/.style={
+    ->,
+    thick,
+    shorten <=1pt,
+    shorten >=1pt,
+    draw=woad,
+  },
+  % Bit-mask label styles (for the "b = 0 1 1 …" bitmask row).
+  bitkeep/.style={
+    font=\footnotesize\sffamily,
+    inner sep=0pt,
+    minimum width=\difftokboxw,
+    text centered,
+  },
+  bitdrop/.style={
+    font=\footnotesize\sffamily,
+    inner sep=0pt,
+    minimum width=\difftokboxw,
+    text centered,
+    text=stone,
+  },
+  % Gap-alignment figure styles used by figures/vs_compat.tex.
+  rowlabel/.style={font=\tiny, anchor=east},
+  tokenfillmask/.style={token, fill=maskfill},
+  tokenfill/.style={tokenfillmask},
+  anchorlink/.style={
+    ->,
+    thin,
+    dashed,
+    draw=stone,
+  },
+}
+
+% endregion: TikZ styles
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% region: Helper macros
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \difftokenrow{<prefix>}{<y>}{<csv-token-specs>}
+%
+% Places a BOS node (named <prefix>bos) followed by one node per entry in the
+% comma-separated <csv-token-specs> list, named <prefix>0, <prefix>1, …
+%
+% Each spec is either:
+%   <label>               — uses the `token` style, label is $<label>$
+%   <style>/<label>       — uses the named style (e.g. tokendrop/n)
+%   text:<label>          — uses the `token` style, label is exactly <label>
+%                           (no math mode; useful for \texttt{BOS}-like text)
+%
+% Positions use \difftokboxw and \difftokboxsep for horizontal spacing.
+% The BOS node is placed to the left of position 0, offset by
+%   -(1.1 * \difftokboxw + \difftokboxsep).
+%
+% Example:
+%   \difftokenrow{del2}{2.0}{b, a, tokendrop/n, a, n, a}
+%   % Creates nodes del2bos, del20, del21, del22 (tokendrop), del23, del24, del25
+
+\newcommand{\difftokenrow}[3]{%
+  % #1 = prefix, #2 = y coordinate, #3 = csv list of specs
+  \node[token] (#1bos) at (-1.1*\difftokboxw-\difftokboxsep, #2) {\texttt{BOS}};
+  \newcount\difftok@idx
+  \difftok@idx=0
+  \foreach \difftok@spec in {#3} {%
+    \edef\difftok@i{\the\difftok@idx}%
+    % Parse style/label: if there is a "/" split on it; otherwise default to token.
+    \pgfkeys{/pgf/.cd}%
+    \expandafter\difftok@render\expandafter{\difftok@spec}{#1}{#2}{\difftok@i}%
+    \global\advance\difftok@idx by 1\relax
+  }%
+}
+
+% Internal rendering helper — called once per token spec.
+\def\difftok@render#1#2#3#4{%
+  % Check for "/" delimiter between style and label.
+  \def\difftok@checkslash##1/##2\@nil{%
+    \def\difftok@sty{##1}%
+    \def\difftok@lbl{##2}%
+  }%
+  % Strip the sentinel "/" that \difftok@checkslash appends to \difftok@lbl.
+  % After \difftok@checkslash foo/bar/\@nil, \difftok@lbl = "bar/" — this
+  % helper removes the trailing slash so the node label is just "bar".
+  \def\difftok@striplabel##1/\@nil{\def\difftok@lbl{##1}}%
+  \difftok@checkslash#1/\@nil
+  \ifx\difftok@lbl\@empty
+    % No "/" found — whole spec is the label; use default `token` style.
+    \node[token] (#2#4) at (#4*\difftokboxw+#4*\difftokboxsep, #3) {$#1$};%
+  \else
+    % Strip trailing sentinel slash from the label, then render.
+    \expandafter\difftok@striplabel\difftok@lbl\@nil
+    \node[\difftok@sty] (#2#4) at (#4*\difftokboxw+#4*\difftokboxsep, #3) {$\difftok@lbl$};%
+  \fi
+}
+
+% \diffopmark[<extra style>]{<from-node>}{<to-node>}
+%
+% Draws a curved arc from <from-node>.north to <to-node>.north using the
+% `oparc` TikZ style plus any <extra style> overrides.
+% The bend angle is \diffarcbend.
+%
+% Example:
+%   \diffopmark{xtp2a1}{xtp2n1}
+%   \diffopmark[draw=minium]{del2a1}{del2n1}  % recolored arc
+
+\newcommand{\diffopmark}[3][]{%
+  \draw[oparc, #1] (#2.north) to[bend left=\diffarcbend] (#3.north);%
+}
+
+% \difftimeaxis{<x>}{<ytop>}{<ybot>}{<topLabel>}{<botLabel>}
+%
+% Draws a vertical `flow` arrow from (x, ytop) to (x, ybot) with:
+%   - a node at (x, ytop-0.3) labelled <topLabel> (font \scriptsize\bfseries)
+%   - a node at (x, ybot-0.3) labelled <botLabel> (font \scriptsize\bfseries)
+%   - a midpoint label showing "\scriptsize $t$" on the left of the arrow
+%
+% For a forward-time panel (t=0 at top, t=T at bottom), pass:
+%   \difftimeaxis{\x}{\ytop}{\ybot}{$t=0$}{$t=T$}
+% For a reverse-time panel (t=T at top, t=0 at bottom), swap the labels:
+%   \difftimeaxis{\x}{\ytop}{\ybot}{$t=T$}{$t=0$}
+%
+% Tip: use a coordinate slightly *outside* the token-row area for x so the
+% arrow does not overlap the leftmost BOS node.  The IDLM deck used
+%   x = \xtokens - 2.6*\tokenboxheight - \tokenboxsep
+% which evaluates to roughly -2.6*0.55 - 0.10 ≈ -1.53 cm relative to
+% \xtokens = -2.0, giving an absolute x of about -3.5 cm.
+
+\newcommand{\difftimeaxis}[5]{%
+  \node[font=\scriptsize\bfseries] at (#1, #2) {#4};%
+  \node[font=\scriptsize\bfseries] at (#1, #3) {#5};%
+  \draw[flow] (#1, {#2-0.3}) -- (#1, {#3+0.3})
+    node[left, midway, xshift=-0.12cm] {\scriptsize $t$};%
+}
+
+% \diffphantomarcs{<body>}
+%
+% Wraps <body> in an opacity=0 scope.  Use this to draw "phantom" arcs whose
+% sole purpose is to make TikZ's bounding-box calculation include them so that
+% a forward panel and its reverse-panel mirror share identical bounding boxes
+% (and therefore identical widths/heights inside a columns environment).
+%
+% Example (adapted from IDLM-New/talks/aistats/main.tex:304-312):
+%   \diffphantomarcs{
+%     \diffopmark{del2a1}{del2n1}
+%     \diffopmark{del1bos}{del1b}
+%   }
+
+\newcommand{\diffphantomarcs}[1]{%
+  \begin{scope}[opacity=0]%
+    #1%
+  \end{scope}%
+}
+
+% endregion: Helper macros
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

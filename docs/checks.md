@@ -1,0 +1,8 @@
+# Research checks
+
+- **Match the question.** Use the same exposure dose to compare acquisition and match immediate improvement to compare retention. Report the starting common and focal reconstruction separately. Use held-out probes independent of any matching or dose search.
+- **Use ordinary SGD for the main test.** Retain co-active features, all output losses, freely evolving directions, and shared training tapes across widths. Put interventions and constrained geometries alongside the ordinary baseline and describe the assumptions they change.
+- **Separate data geometry from weight geometry.** Specify the joint mask law, signed overlap and at which point it is measured or imposed. Hold marginal activity and the feature inventory fixed when varying co-occurrence. Check any change in baseline reconstruction when intervening on geometry.
+- **Prefer predictions from known inputs.** State what follows from initialization, the data law, and the schedule. Label results that take measured trained quantities as inputs. Separate finite-horizon, local, and asymptotic statements and record what supports transfer to the baseline.
+- **Report active and absent performance.** Keep open-gate supervision, feature gain, active error, and false positives distinct. For retention report absolute initial and remaining benefits as well as their ratio. Repeat comparisons across rare ranks and paired seeds.
+- **Reproduce the evidence.** Record the variant, initialization, loss normalization, optimizer, controls, seeds, and command. Put proofs under [theory](theory/README.md) and checks, archived observations, and commands under [experiments](experiments/README.md).

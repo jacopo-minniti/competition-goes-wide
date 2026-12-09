@@ -1,0 +1,173 @@
+% Insular initials and the triskele proof mark.
+% Glyphs in figures/lettrines/ are Insular majuscule (bookhands),
+% outlined to paths. \thesection stays Latin, so \ref and the contents
+% still say Appendix A while the heading shows the Insular letter.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{packages/ornament}[2026/10/28 Insular initials and triskele QED]
+\RequirePackage{graphicx}
+\RequirePackage{lettrine}
+\RequirePackage{accsupp}
+\RequirePackage{etoolbox}
+\RequirePackage{tikz}
+
+% Discourage a page break inside the two lines a drop cap occupies.
+\clubpenalty=10000
+
+% Headings stay the body black. A tint lighter than the text reads as brown.
+
+% Three red-lead dots in a triangle. Drawn heavy so they read at text size.
+\newcommand{\tridot}{%
+  \begin{tikzpicture}[baseline=-0.15ex]
+    \fill[minium] (0,0) circle[radius=1.05pt];
+    \fill[minium] (3.5pt,0) circle[radius=1.05pt];
+    \fill[minium] (1.75pt,3.05pt) circle[radius=1.05pt];
+  \end{tikzpicture}%
+}
+% A small lozenge, the other Kells geometry, in verdigris.
+\newcommand{\insularlozenge}{%
+  \begin{tikzpicture}[baseline=-0.2ex]
+    \fill[verdigris] (0,1.35pt) -- (1.35pt,2.7pt) -- (2.7pt,1.35pt) -- (1.35pt,0) -- cycle;
+  \end{tikzpicture}%
+}
+
+% Body italic, marks in the line. No display symbol above the quote.
+\newcommand{\tainepigraph}[2]{%
+  \par\vspace{0.55em}%
+  \begingroup
+  \leftskip=1.35em \rightskip=1.35em
+  \parindent=0pt
+  \noindent\tridot\kern0.65em
+  {\itshape\normalsize\color{black}\selectfont #1}%
+  \kern0.55em\insularlozenge\par
+  \vspace{0.15em}%
+  {\raggedleft\small\color{stone}#2\par}%
+  \endgroup
+  \par\vspace{0.45em}%
+}
+
+% A short ink rule, closed by two red-lead dots. Not a bar across the measure.
+\renewcommand{\footnoterule}{%
+  \kern-3pt
+  \hbox to \textwidth{%
+    \textcolor{ink}{\rule{7pc}{0.35pt}}%
+    \kern 4pt
+    \textcolor{minium}{\raisebox{0.2ex}{\scriptsize$\cdot$}}%
+    \kern 2.4pt
+    \textcolor{minium}{\raisebox{0.2ex}{\scriptsize$\cdot$}}%
+    \hss
+  }%
+  \kern 2.6pt
+}
+
+% One row of minium dots, once, where the paper changes register.
+\newcommand{\insulardots}{%
+  \par\vspace{1.5em}%
+  \begin{center}%
+    \foreach \n in {1,...,13}{%
+      \tikz\fill[minium] (0,0) circle[radius=0.7pt];\hspace{0.38em}}%
+  \end{center}%
+  \vspace{0.2em}%
+}
+
+% The triskele, once, at the end of the main text.
+\newcommand{\mainfinis}{%
+  \par\vspace{1.7em}%
+  \begin{center}\triskele{2.6ex}\end{center}%
+  \vspace{0.3em}%
+}
+
+\newcommand{\gaelicletter}[1]{%
+  \IfFileExists{figures/lettrines/#1.pdf}{%
+    \BeginAccSupp{method=plain,ActualText=#1}%
+    \raisebox{-0.12ex}{\includegraphics[height=1.15em]{figures/lettrines/#1.pdf}}%
+    \EndAccSupp{}%
+  }{\tainsecnum{#1}}%
+}
+
+% Section opener: vellum panel, bowed ink rule, minium and verdigris dots,
+% and a letter split into orpiment, minium, verdigris, and woad,
+% with an uneven ink contour. Appendix headings stay the plain glyph.
+% #1 glyph name (a single capital), #2 the small-caps continuation.
+\newcommand{\seclettrine}[2]{%
+  \BeginAccSupp{method=plain,ActualText=#1}%
+  \lettrine[image,lines=2,lhang=0.05,findent=0.45em,nindent=0pt,loversize=0.42]%
+    {figures/lettrines/boxed/#1}{#2}%
+  \EndAccSupp{}%
+}
+
+% Robust so a heading's \protected@edef does not expand the glyph.
+% Appendix section numbers only. Subsections stay "A.1" in the body face,
+% rubricated when styles/tain is in charge (\tainsecnum is a no-op otherwise).
+\providecommand{\tainsecnum}[1]{#1}
+\providecommand{\tainsecsep}{\quad}
+\DeclareRobustCommand{\gaelicorlatin}[1]{%
+  \ifstrequal{#1}{section}{%
+    \gaelicletter{\csname the#1\endcsname}\enspace
+  }{%
+    \tainsecnum{\csname the#1\endcsname}\tainsecsep
+  }%
+}
+\newcommand{\usegaelicappendix}{%
+  \renewcommand{\@seccntformat}{\gaelicorlatin}%
+}
+
+% The triple spiral of Newgrange and the Kells spiral panels: three tapered
+% arms, each curling round its own centre and sweeping into the hub.
+% Radius and stroke width along an arm, in units of the hub-to-curl distance,
+% as functions of the arm angle in degrees (0 at the curl, 480 at the hub).
+\pgfmathdeclarefunction{tainspr}{1}{\pgfmathparse{0.30*(0.10+0.90*(#1/480)^1.25)}}
+\pgfmathdeclarefunction{tainspw}{1}{\pgfmathparse{0.30*(0.16+0.30*(#1/480))}}
+% Centre a small picture on the middle of the x-height.
+\newcommand{\xcentered}[1]{\raisebox{\dimexpr 0.5ex-0.5\height\relax}{#1}}
+% \triskele[colour]{width}
+\newcommand{\triskele}[2][ink]{%
+  \xcentered{%
+    \begin{tikzpicture}[x=#2, y=#2]
+      \foreach \rot in {90,210,330}{%
+        \begin{scope}[rotate=\rot, shift={(0.30,0)}]
+          \fill[#1]
+            plot[domain=0:480, samples=72, variable=\t, smooth]
+              ({\t-300}:{tainspr(\t)+0.5*tainspw(\t)})
+            -- plot[domain=0:480, samples=72, variable=\s, smooth]
+              ({180-\s}:{tainspr(480-\s)-0.5*tainspw(480-\s)})
+            -- cycle;
+        \end{scope}}
+    \end{tikzpicture}%
+  }%
+}
+% Proof mark, boxed once so the proofs do not redraw it.
+\newsavebox{\triskelebox}
+\AtBeginDocument{\savebox{\triskelebox}{\triskele{1.3ex}}}
+\newcommand{\triskelesymbol}{\usebox{\triskelebox}}
+\renewcommand{\qedsymbol}{\triskelesymbol}
+
+% Author marks, in place of the asterisk and daggers. Used by styles/tain for
+% \thanks: triskele, three red-lead dots, a verdigris lozenge, a woad
+% quatrefoil, an ink ring, an orpiment quincunx; then the usual symbols.
+\newcommand{\marktriskele}{\triskele{1.3ex}}
+\newcommand{\marktridot}{%
+  \xcentered{\begin{tikzpicture}[x=1ex, y=1ex]
+    \fill[minium] (0,0) circle[radius=0.17] (0.85,0) circle[radius=0.17] (0.425,0.74) circle[radius=0.17];
+  \end{tikzpicture}}}
+\newcommand{\marklozenge}{%
+  \xcentered{\begin{tikzpicture}[x=1ex, y=1ex]
+    \fill[verdigris] (0,0.55) -- (0.42,1.1) -- (0.84,0.55) -- (0.42,0) -- cycle;
+  \end{tikzpicture}}}
+\newcommand{\markquatrefoil}{%
+  \xcentered{\begin{tikzpicture}[x=1ex, y=1ex]
+    \fill[woad] (0.4,0) circle[radius=0.14] (0.4,0.8) circle[radius=0.14]
+                (0,0.4) circle[radius=0.14] (0.8,0.4) circle[radius=0.14];
+  \end{tikzpicture}}}
+\newcommand{\markring}{%
+  \xcentered{\begin{tikzpicture}[x=1ex, y=1ex]
+    \draw[ink, line width=0.12ex] (0.4,0.4) circle[radius=0.33];
+  \end{tikzpicture}}}
+\newcommand{\markquincunx}{%
+  \xcentered{\begin{tikzpicture}[x=1ex, y=1ex]
+    \fill[orpiment] (0,0) circle[radius=0.13] (0.8,0) circle[radius=0.13] (0,0.8) circle[radius=0.13]
+                    (0.8,0.8) circle[radius=0.13] (0.4,0.4) circle[radius=0.13];
+  \end{tikzpicture}}}
+\DeclareRobustCommand{\insularfnsymbol}[1]{%
+  \ifcase#1\or\marktriskele\or\marktridot\or\marklozenge\or\markquatrefoil
+  \or\markring\or\markquincunx\else\@fnsymbol{#1}\fi}
+\endinput
